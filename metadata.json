@@ -1,0 +1,6 @@
+{
+  "name": "Village Defense",
+  "description": "村を守るタワーディフェンスゲーム。村人を配置し、ピリジャーたちの襲撃から村を死守せよ！",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
