@@ -1,1 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: "VT323", "Press Start 2P", monospace;
+}
+
+/* Custom Minecraft GUI styling and utilities */
+.font-pixel {
+  font-family: "VT323", monospace;
+  image-rendering: pixelated;
+}
+
+.font-pressstart {
+  font-family: "Press Start 2P", monospace;
+  image-rendering: pixelated;
+}
+
+/* Authentic Minecraft Dirt Tiled Background Pattern */
+.bg-minecraft-dirt {
+  background-color: #2c1e14;
+  background-image: 
+    linear-gradient(45deg, #3c2a1c 25%, transparent 25%), 
+    linear-gradient(-45deg, #3c2a1c 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #3c2a1c 75%), 
+    linear-gradient(-45deg, transparent 75%, #3c2a1c 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+  box-shadow: inset 0 0 100px rgba(0,0,0,0.85);
+}
+
+/* Minecraft Bevelled Button style */
+.minecraft-btn {
+  background-color: #8c8c8c;
+  border-top: 4px solid #dbdbdb;
+  border-left: 4px solid #dbdbdb;
+  border-bottom: 4px solid #555555;
+  border-right: 4px solid #555555;
+  box-shadow: inset -2px -2px 0px #3f3f3f, inset 2px 2px 0px #ffffff;
+  color: #e0e0e0;
+  text-shadow: 2px 2px 0px #3f3f3f;
+  font-family: "VT323", monospace;
+  image-rendering: pixelated;
+  transition: all 0.1s ease;
+}
+
+.minecraft-btn:hover:not(:disabled) {
+  background-color: #5c699c;
+  border-top: 4px solid #7c8cd4;
+  border-left: 4px solid #7c8cd4;
+  border-bottom: 4px solid #202744;
+  border-right: 4px solid #202744;
+  box-shadow: inset -2px -2px 0px #151930, inset 2px 2px 0px #a4b2f4;
+  color: #ffffa0;
+  text-shadow: 2px 2px 0px #181d33;
+}
+
+.minecraft-btn:active:not(:disabled) {
+  border-bottom: 4px solid #dbdbdb;
+  border-right: 4px solid #dbdbdb;
+  border-top: 4px solid #555555;
+  border-left: 4px solid #555555;
+  box-shadow: inset 2px 2px 0px #3f3f3f, inset -2px -2px 0px #ffffff;
+}
+
+.minecraft-btn:disabled {
+  background-color: #555555;
+  border-top: 4px solid #777777;
+  border-left: 4px solid #777777;
+  border-bottom: 4px solid #333333;
+  border-right: 4px solid #333333;
+  box-shadow: none;
+  color: #888888;
+  text-shadow: 2px 2px 0px #222222;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Green top/dirt bottom Grass block accent border */
+.minecraft-grass-border {
+  border-top: 10px solid #5c8e32; /* Grass green */
+  background: #2c1e14;
+}
+
+/* Grey Minecraft inventory panel style */
+.minecraft-panel {
+  background-color: #c6c6c6;
+  border-top: 4px solid #ffffff;
+  border-left: 4px solid #ffffff;
+  border-bottom: 4px solid #555555;
+  border-right: 4px solid #555555;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.4);
+}
+
+.minecraft-panel-dark {
+  background-color: rgba(16, 16, 16, 0.9);
+  border: 4px solid #2c2c2c;
+  box-shadow: inset -4px -4px 0px #1a1a1a, inset 4px 4px 0px #4d4d4d;
+}
+
+/* Minecraft Inventory Slot style */
+.minecraft-slot {
+  background-color: #8b8b8b;
+  border-top: 3px solid #373737;
+  border-left: 3px solid #373737;
+  border-bottom: 3px solid #ffffff;
+  border-right: 3px solid #ffffff;
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.5);
+  transition: all 0.1s ease;
+}
+
+.minecraft-slot:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.minecraft-slot-active {
+  background-color: #8b8b8b;
+  border: 3px solid #ffffa0;
+  box-shadow: 0 0 12px rgba(255, 255, 160, 0.8);
+}
+
+/* Tooltips */
+.minecraft-tooltip {
+  background-color: rgba(16, 0, 16, 0.94);
+  border: 2px solid #2e0854;
+  box-shadow: 0 0 8px rgba(0,0,0,0.8);
+  font-family: "VT323", monospace;
+  color: #ffffff;
+}
+
+/* Custom Pixelated borders */
+.border-pixel-sm {
+  border-width: 4px;
+  border-style: solid;
+  border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="3" height="3"><rect x="0" y="0" width="1" height="1" fill="grey"/><rect x="1" y="1" width="1" height="1" fill="white"/></svg>') 1 repeat;
+}
+
+/* Minecraft Glowing Floating Text effect */
+.minecraft-shadow {
+  text-shadow: 3px 3px 0px #000000;
+}
+
+.minecraft-shadow-amber {
+  text-shadow: 3px 3px 0px #7f5c00;
+}
+
+.minecraft-shadow-emerald {
+  text-shadow: 3px 3px 0px #004d1a;
+}
+
+/* Quick scale Animations */
+@keyframes popIn {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
