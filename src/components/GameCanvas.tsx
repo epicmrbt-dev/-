@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { MapData } from '../utils/maps';
 import { Villager, Enemy, Projectile, Particle, VillagerType, StageTheme } from '../types';
 
@@ -36,25 +36,46 @@ export default function GameCanvas({
   tempGolemActive
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
-  // Mouse coordinate mapping
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  // States & refs for dragging/panning the map
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const dragStartY = useRef(0);
+  const dragScrollLeft = useRef(0);
+  const dragScrollTop = useRef(0);
+  const hasMoved = useRef(false);
 
-    const rect = canvas.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
-    const clickY = ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
-
-    const gridX = Math.floor(clickX / CELL_SIZE);
-    const gridY = Math.floor(clickY / CELL_SIZE);
-
-    if (gridX >= 0 && gridX < 16 && gridY >= 0 && gridY < 10) {
-      onTileClick(gridX, gridY);
-    }
+  // Mouse drag handlers for panning
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!viewportRef.current) return;
+    setIsDragging(true);
+    dragStartX.current = e.pageX - viewportRef.current.offsetLeft;
+    dragStartY.current = e.pageY - viewportRef.current.offsetTop;
+    dragScrollLeft.current = viewportRef.current.scrollLeft;
+    dragScrollTop.current = viewportRef.current.scrollTop;
+    hasMoved.current = false;
   };
 
-  const handleCanvasMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseMove = (e: React.MouseEvent) => {
+    // 1. If dragging, pan the map viewport scroll
+    if (isDragging && viewportRef.current) {
+      e.preventDefault();
+      const x = e.pageX - viewportRef.current.offsetLeft;
+      const y = e.pageY - viewportRef.current.offsetTop;
+      const walkX = (x - dragStartX.current) * 1.5;
+      const walkY = (y - dragStartY.current) * 1.5;
+      
+      if (Math.abs(walkX) > 5 || Math.abs(walkY) > 5) {
+        hasMoved.current = true;
+      }
+      
+      viewportRef.current.scrollLeft = dragScrollLeft.current - walkX;
+      viewportRef.current.scrollTop = dragScrollTop.current - walkY;
+      return;
+    }
+
+    // 2. Otherwise update hover grid position
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -67,6 +88,66 @@ export default function GameCanvas({
 
     if (gridX >= 0 && gridX < 16 && gridY >= 0 && gridY < 10) {
       onTileHover(gridX, gridY);
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
+
+  // Touch handlers for mobile pan/swipe scroll support
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!viewportRef.current || e.touches.length === 0) return;
+    setIsDragging(true);
+    const touch = e.touches[0];
+    dragStartX.current = touch.pageX - viewportRef.current.offsetLeft;
+    dragStartY.current = touch.pageY - viewportRef.current.offsetTop;
+    dragScrollLeft.current = viewportRef.current.scrollLeft;
+    dragScrollTop.current = viewportRef.current.scrollTop;
+    hasMoved.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (isDragging && viewportRef.current && e.touches.length > 0) {
+      const touch = e.touches[0];
+      const x = touch.pageX - viewportRef.current.offsetLeft;
+      const y = touch.pageY - viewportRef.current.offsetTop;
+      const walkX = (x - dragStartX.current) * 1.5;
+      const walkY = (y - dragStartY.current) * 1.5;
+      
+      if (Math.abs(walkX) > 5 || Math.abs(walkY) > 5) {
+        hasMoved.current = true;
+      }
+      
+      viewportRef.current.scrollLeft = dragScrollLeft.current - walkX;
+      viewportRef.current.scrollTop = dragScrollTop.current - walkY;
+    }
+  };
+
+  // Mouse coordinate mapping
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    // If the map was dragged, skip clicking to avoid accidental placement
+    if (hasMoved.current) {
+      hasMoved.current = false;
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const clickX = ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
+    const clickY = ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
+
+    const gridX = Math.floor(clickX / CELL_SIZE);
+    const gridY = Math.floor(clickY / CELL_SIZE);
+
+    if (gridX >= 0 && gridX < 16 && gridY >= 0 && gridY < 10) {
+      onTileClick(gridX, gridY);
     }
   };
 
@@ -860,13 +941,30 @@ export default function GameCanvas({
   }, [mapData, villagers, enemies, projectiles, particles, placingType, selectedVillager, mouseGrid, showRanges, tempGolemActive]);
 
   return (
-    <div id="canvas_viewport" className="relative w-full aspect-[8/5] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 shadow-xl flex items-center justify-center">
-      <canvas
-        ref={canvasRef}
-        onClick={handleCanvasClick}
-        onMouseMove={handleCanvasMouseMove}
-        className="w-full h-full cursor-crosshair block"
-      />
+    <div
+      ref={viewportRef}
+      id="canvas_viewport"
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleMouseUp}
+      className={`relative w-full overflow-auto bg-slate-950 rounded-xl border-4 border-slate-800 shadow-2xl scrollbar-thin select-none ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
+      style={{ maxHeight: 'calc(100vh - 280px)' }}
+    >
+      <div className="flex items-center justify-center min-w-[800px] h-[500px]">
+        <canvas
+          ref={canvasRef}
+          width={CANVAS_WIDTH}
+          height={CANVAS_HEIGHT}
+          onClick={handleCanvasClick}
+          className="w-[800px] h-[500px] cursor-crosshair block shrink-0"
+        />
+      </div>
     </div>
   );
 }

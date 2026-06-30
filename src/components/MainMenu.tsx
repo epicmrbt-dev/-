@@ -242,6 +242,15 @@ export default function MainMenu({
               transition={{ duration: 0.8 }}
               className="flex flex-col items-center lg:items-start"
             >
+              {/* App Logo/Icon */}
+              <motion.img
+                src="/src/assets/images/app_icon_1782782170355.jpg"
+                alt="Village Defense Icon"
+                referrerPolicy="no-referrer"
+                whileHover={{ scale: 1.05, rotate: 2 }}
+                className="w-24 h-24 md:w-28 md:h-28 rounded-xl border-4 border-slate-700 bg-slate-900 shadow-2xl mb-4 self-center lg:self-start object-cover cursor-pointer"
+              />
+              
               <div className="flex items-center gap-2 px-3 py-1 bg-emerald-950/80 border-2 border-emerald-500/60 mb-2 text-emerald-400 text-xs md:text-sm uppercase tracking-wider">
                 <Shield className="w-4 h-4 animate-bounce" /> VILLAGE DEFENSE
               </div>
